@@ -47,7 +47,7 @@ def RequestId.toJson : RequestId → Json
 
 def RequestId.fromJson? : Json → Except String RequestId
   | .str s => .ok (.str s)
-  | j@(.num _) => (RequestId.num ·) <$> Json.getInt? j
+  | j@(.num _) => (RequestId.num ·) <$> (Json.getInt? j).mapError toString
   | _ => .error "request id must be a string or an integer"
 
 structure ErrorObject where

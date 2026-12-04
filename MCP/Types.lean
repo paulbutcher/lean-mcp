@@ -20,7 +20,7 @@ def optField? (j : Json) (k : String) (α : Type) [Json.FromJson α] :
     match Json.findLast? fields k with
     | none => .ok none
     | some Json.null => .ok none
-    | some v => (Option.some ·) <$> Json.fromJson? v
+    | some v => (Option.some ·) <$> (Json.fromJson? v).mapError toString
   | _ => .error "expected an object"
 
 /-- Absent and present-but-null are different answers for a field whose value may itself be
@@ -36,7 +36,7 @@ def reqField? (j : Json) (k : String) (α : Type) [Json.FromJson α] : Except St
   | .obj fields =>
     match Json.findLast? fields k with
     | none => .error s!"missing field: {k}"
-    | some v => Json.fromJson? v
+    | some v => (Json.fromJson? v).mapError toString
   | _ => .error "expected an object"
 
 /-- `optField?` where a malformed field is as good as an absent one. -/
